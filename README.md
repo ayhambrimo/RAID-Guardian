@@ -171,14 +171,3 @@ Start with `sh raidguardian.sh --detect`. It lists every storage adapter, which 
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
-
----
-
-## بالعربي
-
-**RAID Guardian** سكربت واحد يشتغل مباشرة على ESXi ويراقب صحة الـ RAID والأقراص على أي سيرفر.
-
-- إذا أداة الشركة موجودة (`ssacli` لـ HPE، `perccli` لـ Dell، `storcli` لـ Broadcom/Lenovo/Cisco/Supermicro، `arcconf` لـ Adaptec) يعمل فحصاً كاملاً: المصفوفات، كل قرص، البطارية، الحرارة.
-- إذا ما في أي أداة، يفحص عن طريق `esxcli` الموجود في كل ESXi، ويخبرك أي أداة تنزّل للفحص الكامل.
-
-التثبيت: انسخ المجلد على السيرفر ثم `sh install/install.sh`. للتجربة بدون تثبيت: `sh src/raidguardian.sh`.
