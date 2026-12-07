@@ -1,0 +1,41 @@
+# RAID Guardian configuration
+# Copy to "raidguardian.conf" next to raidguardian.sh (the installer does this)
+# or to /etc/raidguardian.conf. Plain shell syntax: NAME=value, no spaces around "=".
+
+# --- Temperature limits (Celsius) -------------------------------------------
+# RAID controller chip / cache module
+CTRL_TEMP_WARN_C=85
+CTRL_TEMP_CRIT_C=100
+# Disks (HDD/SSD/NVMe)
+DRIVE_TEMP_WARN_C=50
+DRIVE_TEMP_CRIT_C=60
+
+# --- ESXi native checks (work on every server) ------------------------------
+ENABLE_ESXCLI=1            # 0 = only use vendor tools
+ESXCLI_SMART=1             # 0 = skip SMART (faster on hosts with many disks)
+CHECK_REMOTE_LUNS=0        # 1 = also check SAN / iSCSI / FC devices
+WARN_UNMONITORED_RAID=1    # 0 = stay silent when a RAID card has no vendor tool
+
+# --- Alerts (sent only on WARN/CRIT unless ALERT_ON_OK=1) -------------------
+ALERT_ON_OK=0
+# Slack / Microsoft Teams / Mattermost / Google Chat incoming webhook
+ALERT_WEBHOOK_URL=""
+ALERT_WEBHOOK_FORMAT="slack"     # slack | discord | json (full JSON report)
+# Telegram bot
+TELEGRAM_BOT_TOKEN=""
+TELEGRAM_CHAT_ID=""
+# Email - only works where "mail" or "sendmail" exists (NOT on stock ESXi)
+ALERT_EMAIL=""
+
+# --- Logging -----------------------------------------------------------------
+LOG_FILE="/var/log/raidguardian.log"
+MAX_LOG_LINES=2000
+SYSLOG=1                   # also log to syslog (visible in vCenter / remote syslog)
+
+# --- Tool locations ----------------------------------------------------------
+# Leave empty for auto-detection. Set a full path to force one,
+# or "none" to disable that tool.
+SSACLI_BIN=""
+PERCCLI_BIN=""
+STORCLI_BIN=""
+ARCCONF_BIN=""
