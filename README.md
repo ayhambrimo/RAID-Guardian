@@ -32,29 +32,96 @@ So a host with the vendor tool gets the deep check, and a host without it (white
 
 Target ESXi versions: 6.5, 6.7, 7.0 and 8.0, which share the busybox `ash` shell and the `esxcli storage core` commands this script relies on. The script is verified with busybox `ash` against recorded vendor-tool output. See [docs/SUPPORTED-HARDWARE.md](docs/SUPPORTED-HARDWARE.md) for details and limits.
 
-## Quick start
+## How to run
 
-On your workstation:
+### 1. Enable SSH on the ESXi host
+
+In the ESXi Host Client: **Host > Actions > Services > Enable Secure Shell (SSH)**.
+In vCenter: **Host > Configure > Services > SSH > Start**.
+
+### 2. Copy the project to the host
+
+Download the repository on your workstation (`git clone`, or **Code > Download ZIP** on GitHub and extract it), then copy the folder to the host:
 
 ```sh
 git clone https://github.com/ayhambrimo/RAID-Guardian.git
-scp -r RAID-Guardian root@esxi-host:/tmp/
+scp -r RAID-Guardian root@<esxi-ip>:/tmp/
 ```
 
-On the ESXi host (SSH enabled):
+On Windows you can use WinSCP for the same copy.
+
+### 3. See what the host has
 
 ```sh
+ssh root@<esxi-ip>
 cd /tmp/RAID-Guardian
-sh install/install.sh
+sh src/raidguardian.sh --detect
 ```
 
-The installer copies the script to a datastore (ESXi keeps `/` in RAM, a datastore survives reboots), creates a config file, adds a cron job every 30 minutes and a boot hook that restores the cron job after a reboot. Then it prints what hardware it detected.
+This changes nothing. It lists the storage controllers, the tool each one needs and whether that tool is installed. If a tool is reported missing, see [docs/SUPPORTED-HARDWARE.md](docs/SUPPORTED-HARDWARE.md). The script still works without it, through `esxcli`.
 
-Just want to try it without installing anything?
+### 4. Run a check once
 
 ```sh
 sh src/raidguardian.sh
+echo $?        # 0 = OK, 1 = WARN, 2 = CRIT
 ```
+
+Nothing is installed by this. You can stop here if you only want manual checks.
+
+### 5. Install it for automatic checks
+
+```sh
+sh install/install.sh
+```
+
+The installer:
+
+- copies the script to `/vmfs/volumes/<datastore>/raidguardian/` (ESXi keeps `/` in RAM, a datastore survives reboots),
+- creates `raidguardian.conf` next to it,
+- adds a cron job that runs every 30 minutes,
+- adds a boot hook so the cron job comes back after a reboot,
+- prints the detected hardware.
+
+Options:
+
+```sh
+sh install/install.sh --datastore datastore1   # choose the datastore
+sh install/install.sh --interval 10            # every 10 minutes
+sh install/install.sh --no-cron                # copy files only
+```
+
+### 6. Set up alerts (optional)
+
+```sh
+vi /vmfs/volumes/<datastore>/raidguardian/raidguardian.conf
+```
+
+Fill in Telegram or a webhook (see [Configuration](#configuration)), allow outbound HTTP once, and send a test:
+
+```sh
+esxcli network firewall ruleset set -e true -r httpClient
+sh /vmfs/volumes/<datastore>/raidguardian/raidguardian.sh --test-alert
+```
+
+### 7. Check that it is running
+
+```sh
+cat /var/log/raidguardian.log                  # one line per run, plus any problems
+grep raidguardian /var/spool/cron/crontabs/root
+```
+
+### Running from a monitoring server
+
+No cron needed on the host. Call it over SSH and use the exit code or the JSON:
+
+```sh
+ssh root@<esxi-ip> "sh /vmfs/volumes/<datastore>/raidguardian/raidguardian.sh --json"
+```
+
+### Upgrading
+
+Copy the new version to the host and run `sh install/install.sh` again. Your `raidguardian.conf` is kept.
 
 ## Usage
 
