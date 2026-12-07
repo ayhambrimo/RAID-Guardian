@@ -3,6 +3,11 @@
 All notable changes to RAID Guardian are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [5.0.1] - 2026-12-08
+
+### Fixed
+- HPE Gen10 controllers (`smartpqi` driver) whose ESXi adapter description does not mention HPE were reported as needing `arcconf`, even with `ssacli` installed. "Hewlett Packard" descriptions are now recognised, and for a generic description either `ssacli` or `arcconf` counts as coverage.
+
 ## [5.0.0] - 2026-12-08
 
 The "runs on any ESXi server" release. The script was rewritten around a strict parser per vendor plus a vendor-independent ESXi layer.

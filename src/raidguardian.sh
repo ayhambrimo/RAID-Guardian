@@ -24,7 +24,7 @@
 # built-in shell. Also runs on Linux (bash/dash/ash) with the vendor CLIs.
 # ============================================================================
 
-VERSION="5.0.0"
+VERSION="5.0.1"
 
 # cron on ESXi starts with a very small PATH
 PATH="$PATH:/bin:/sbin:/usr/bin:/usr/sbin"
@@ -796,7 +796,13 @@ adapter_tool() {
         nhpsa|hpsa*|hpvsa|hpdsa)
             echo "ssacli" ;;
         smartpqi*)
-            case "$2" in *HP*|*"Smart Array"*|*" SR "*|*Gen1[0-9]*) echo "ssacli" ;; *) echo "arcconf" ;; esac ;;
+            # HPE Gen10+ and Microchip SmartRAID share this driver. Some ESXi builds
+            # show a generic description, so then either tool counts as coverage.
+            case "$2" in
+                *HP*|*Hewlett*|*"Smart Array"*|*" SR "*|*Gen1[0-9]*) echo "ssacli" ;;
+                *Adaptec*|*SmartRAID*|*SmartHBA*) echo "arcconf" ;;
+                *) echo "ssacli/arcconf" ;;
+            esac ;;
         aacraid*|adp94xx)
             echo "arcconf" ;;
         arcmsr)
@@ -811,6 +817,7 @@ tool_installed() {
         storcli) [ -n "$STORCLI_BIN" ] || [ -n "$PERCCLI_BIN" ] ;;
         ssacli)  [ -n "$SSACLI_BIN" ] ;;
         arcconf) [ -n "$ARCCONF_BIN" ] ;;
+        ssacli/arcconf) [ -n "$SSACLI_BIN" ] || [ -n "$ARCCONF_BIN" ] ;;
         *) return 1 ;;
     esac
 }
@@ -821,6 +828,7 @@ tool_hint() {
         storcli) echo "install Broadcom StorCLI for ESXi (storcli VIB from broadcom.com or your server vendor)" ;;
         ssacli)  echo "install HPE SSACLI for ESXi (ssacli VIB / HPE 'Custom Image' or 'Management Bundle')" ;;
         arcconf) echo "install Microchip ARCCONF for ESXi (arcconf VIB from microchip.com/adaptec)" ;;
+        ssacli/arcconf) echo "install HPE SSACLI (HPE servers) or Microchip ARCCONF (other brands) for ESXi" ;;
         areca)   echo "Areca controllers are not supported yet - monitor them with the Areca web UI" ;;
     esac
 }
