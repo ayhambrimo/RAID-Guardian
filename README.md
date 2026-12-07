@@ -153,7 +153,7 @@ The exit codes follow the Nagios convention, so the script can be used as a chec
 
 ```text
 ==============================================================
- RAID Guardian v5.0.0
+ RAID Guardian v5.0.1
  Host       : esx01.example.local
  Date       : 2026-12-08 01:20:11
  Temp Limits: controller WARN>=85C CRIT>=100C | drive WARN>=50C CRIT>=60C
