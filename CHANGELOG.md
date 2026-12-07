@@ -20,6 +20,7 @@ The "runs on any ESXi server" release. The script was rewritten around a strict 
 - Separate temperature limits for controllers and for drives.
 - `install/install.sh`: ESXi installer and uninstaller that puts the script on a datastore and keeps the cron job across reboots.
 - `config/raidguardian.conf.example`, `docs/SUPPORTED-HARDWARE.md`, `docs/TROUBLESHOOTING.md`.
+- MIT `LICENSE`.
 
 ### Changed
 - Project layout: `src/`, `install/`, `config/`, `docs/`. The script moved from `raidguardian.sh` to `src/raidguardian.sh`.

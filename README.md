@@ -155,6 +155,7 @@ RAID-Guardian/
 │   ├── SUPPORTED-HARDWARE.md         controllers, tools, where to get them
 │   └── TROUBLESHOOTING.md            common problems and fixes
 ├── CHANGELOG.md
+├── LICENSE
 └── README.md
 ```
 
@@ -171,3 +172,7 @@ Start with `sh raidguardian.sh --detect`. It lists every storage adapter, which 
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+Released under the [MIT License](LICENSE).
